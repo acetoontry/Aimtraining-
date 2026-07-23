@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aim Lab - Nişan Arenası</title>
+    <title>AIM ARENA - Cyber Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -13,9 +14,13 @@
         }
 
         body {
-            background-color: #0f172a;
+            background-color: #080914;
+            background-image: 
+                linear-gradient(rgba(147, 51, 234, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(147, 51, 234, 0.07) 1px, transparent 1px);
+            background-size: 30px 30px;
             color: #f8fafc;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Rajdhani', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -24,101 +29,148 @@
             overflow: hidden;
         }
 
+        /* Başlık */
         h1 {
-            margin-bottom: 10px;
-            font-size: 2.5rem;
-            color: #38bdf8;
-            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #a855f7;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.6), 0 0 40px rgba(168, 85, 247, 0.2);
+            margin-bottom: 15px;
+            text-transform: uppercase;
         }
 
         /* İstatistik Paneli */
         .stats-bar {
             display: flex;
-            gap: 30px;
-            margin-bottom: 15px;
-            background: #1e293b;
-            padding: 12px 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            gap: 25px;
+            margin-bottom: 20px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            padding: 15px 35px;
+            border-radius: 16px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(168, 85, 247, 0.1);
         }
 
         .stat-item {
             text-align: center;
+            min-width: 90px;
         }
 
         .stat-label {
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             color: #94a3b8;
-            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
         }
 
         .stat-value {
-            font-size: 1.4rem;
-            font-weight: bold;
-            color: #f1f5f9;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
         }
 
-        /* Oyun Alanı */
+        /* Oyun Arenası */
         #game-board {
-            width: 800px;
-            height: 500px;
-            background-color: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 16px;
+            width: 850px;
+            height: 520px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(168, 85, 247, 0.4);
+            border-radius: 20px;
             position: relative;
             overflow: hidden;
             cursor: crosshair;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 50px rgba(168, 85, 247, 0.15), inset 0 0 30px rgba(0, 0, 0, 0.8);
         }
 
-        /* Hedef (Balon/Hedef Tahtası) */
+        /* Hedef (Target) */
         .target {
-            width: 50px;
-            height: 50px;
-            background: radial-gradient(circle, #ef4444 30%, #b91c1c 70%);
-            border: 2px solid #fca5a5;
+            width: 52px;
+            height: 52px;
+            background: radial-gradient(circle, #c084fc 20%, #7e22ce 70%, #581c87 100%);
+            border: 2px solid #e9d5ff;
             border-radius: 50%;
             position: absolute;
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
-            transition: transform 0.1s ease;
+            box-shadow: 0 0 20px #a855f7, 0 0 40px #7e22ce;
+            animation: pulse 1.2s infinite alternate;
+            transition: transform 0.05s ease;
         }
 
-        .target:active {
-            transform: scale(0.9);
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 15px #a855f7; }
+            100% { transform: scale(1.05); box-shadow: 0 0 25px #c084fc, 0 0 45px #a855f7; }
         }
 
-        /* Başlangıç / Bitiş Ekranı Overlayer */
+        /* Vuruş Efekti */
+        .hit-effect {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #38bdf8;
+            animation: pop 0.2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* Arayüz Panelleri (Start & End) */
         .overlay {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(8, 9, 20, 0.88);
+            backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 15px;
+            gap: 20px;
             z-index: 10;
         }
 
-        .btn {
-            background: #38bdf8;
-            color: #0f172a;
-            border: none;
-            padding: 12px 30px;
+        .overlay h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            color: #f8fafc;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .overlay p {
             font-size: 1.2rem;
-            font-weight: bold;
-            border-radius: 8px;
+            color: #cbd5e1;
+        }
+
+        /* Butonlar */
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 12px;
             cursor: pointer;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
             transition: all 0.2s ease;
         }
 
         .btn:hover {
-            background: #0284c7;
-            color: #ffffff;
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.8);
+            background: linear-gradient(135deg, #c084fc 0%, #9333ea 100%);
         }
 
         .hidden {
@@ -133,15 +185,15 @@
     <!-- İstatistikler -->
     <div class="stats-bar">
         <div class="stat-item">
-            <div class="stat-label">Süre</div>
+            <div class="stat-label">SÜRE</div>
             <div class="stat-value" id="time">30s</div>
         </div>
         <div class="stat-item">
-            <div class="stat-label">Skor</div>
+            <div class="stat-label">SKOR</div>
             <div class="stat-value" id="score">0</div>
         </div>
         <div class="stat-item">
-            <div class="stat-label">İsabet (%)</div>
+            <div class="stat-label">İSABET</div>
             <div class="stat-value" id="accuracy">100%</div>
         </div>
     </div>
@@ -150,20 +202,53 @@
     <div id="game-board">
         <!-- Başlangıç Ekranı -->
         <div id="start-overlay" class="overlay">
-            <h2>Reflekslerini Test Etmeye Hazır Mısın?</h2>
-            <p>30 saniye içinde vurabildiğin kadar çok hedef vur!</p>
-            <button class="btn" id="start-btn">OYUNA BAŞLA</button>
+            <h2>REFLEKSLERİNİ KANITLA</h2>
+            <p>30 saniye içinde hedefi en yüksek isabetle vur!</p>
+            <button class="btn" id="start-btn">ARENAYA GİR</button>
         </div>
 
         <!-- Bitiş Ekranı -->
         <div id="end-overlay" class="overlay hidden">
-            <h2>Oyun Bitti! 🎉</h2>
-            <p id="final-stats">Skor: 0 | İsabet: %100</p>
-            <button class="btn" id="restart-btn">TEKRAR OYNA</button>
+            <h2>SÜRE DOLDU! ⚡</h2>
+            <p id="final-stats">Skor: 0 | İsabet Oranı: %100</p>
+            <button class="btn" id="restart-btn">TEKRAR DENE</button>
         </div>
     </div>
 
     <script>
+        // Ses Efektleri (Web Audio API - Harici Ses Dosyası Gerektirmez)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playHitSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        function playMissSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
         // DOM Elemanları
         const board = document.getElementById('game-board');
         const timeEl = document.getElementById('time');
@@ -183,7 +268,6 @@
         let timer = null;
         let isPlaying = false;
 
-        // Oyunu Başlat
         function startGame() {
             score = 0;
             totalClicks = 0;
@@ -198,7 +282,6 @@
             startOverlay.classList.add('hidden');
             endOverlay.classList.add('hidden');
 
-            // Sayacı Başlat
             timer = setInterval(() => {
                 timeLeft--;
                 timeEl.textContent = timeLeft + 's';
@@ -211,20 +294,19 @@
             spawnTarget();
         }
 
-        // Oyun Alanına Tıklama Mantığı (Boşa Tıklamaları Saymak İçin)
+        // Boşa Tıklamalar
         board.addEventListener('click', (e) => {
             if (!isPlaying) return;
 
-            // Eğer tıklanan yer overlay butonları değilse tıklamayı say
-            if (e.target.id !== 'start-btn' && e.target.id !== 'restart-btn') {
+            if (e.target.id !== 'start-btn' && e.target.id !== 'restart-btn' && !e.target.classList.contains('target')) {
                 totalClicks++;
+                playMissSound();
                 updateAccuracy();
             }
         });
 
         // Hedef Üretme
         function spawnTarget() {
-            // Varsa eski hedefi temizle
             const oldTarget = document.querySelector('.target');
             if (oldTarget) oldTarget.remove();
 
@@ -233,10 +315,9 @@
             const target = document.createElement('div');
             target.classList.add('target');
 
-            // Rastgele Pozisyon Hesaplama (Hedefin kutudan taşmaması için)
             const boardWidth = board.clientWidth;
             const boardHeight = board.clientHeight;
-            const targetSize = 50; // Hedefin genişliği/yüksekliği
+            const targetSize = 52;
 
             const x = Math.floor(Math.random() * (boardWidth - targetSize));
             const y = Math.floor(Math.random() * (boardHeight - targetSize));
@@ -244,14 +325,18 @@
             target.style.left = `${x}px`;
             target.style.top = `${y}px`;
 
-            // Hedefe Tıklama Olayı
             target.addEventListener('click', (e) => {
-                e.stopPropagation(); // Kutunun genel tıklama olayını tetiklememesi için
+                e.stopPropagation();
                 if (!isPlaying) return;
 
                 hits++;
+                totalClicks++;
                 score += 100;
                 scoreEl.textContent = score;
+
+                playHitSound();
+                createHitEffect(e.clientX, e.clientY);
+                updateAccuracy();
 
                 target.remove();
                 spawnTarget();
@@ -260,14 +345,24 @@
             board.appendChild(target);
         }
 
-        // İsabet Oranı Güncelleme
+        // Efekt Oluşturma
+        function createHitEffect(x, y) {
+            const rect = board.getBoundingClientRect();
+            const effect = document.createElement('div');
+            effect.classList.add('hit-effect');
+            effect.style.left = `${x - rect.left - 30}px`;
+            effect.style.top = `${y - rect.top - 30}px`;
+            board.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 200);
+        }
+
         function updateAccuracy() {
             if (totalClicks === 0) return;
             const acc = Math.round((hits / totalClicks) * 100);
             accuracyEl.textContent = `${acc}%`;
         }
 
-        // Oyunu Bitir
         function endGame() {
             isPlaying = false;
             clearInterval(timer);
@@ -281,7 +376,6 @@
             endOverlay.classList.remove('hidden');
         }
 
-        // Event Listener'lar
         startBtn.addEventListener('click', startGame);
         restartBtn.addEventListener('click', startGame);
     </script>
