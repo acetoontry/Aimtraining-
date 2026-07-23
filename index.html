@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aim Lab - Nişan Arenası</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            color: #38bdf8;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        /* İstatistik Paneli */
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+            background: #1e293b;
+            padding: 12px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #f1f5f9;
+        }
+
+        /* Oyun Alanı */
+        #game-board {
+            width: 800px;
+            height: 500px;
+            background-color: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Hedef (Balon/Hedef Tahtası) */
+        .target {
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #ef4444 30%, #b91c1c 70%);
+            border: 2px solid #fca5a5;
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
+            transition: transform 0.1s ease;
+        }
+
+        .target:active {
+            transform: scale(0.9);
+        }
+
+        /* Başlangıç / Bitiş Ekranı Overlayer */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .btn {
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎯 AIM ARENA</h1>
+
+    <!-- İstatistikler -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-label">Süre</div>
+            <div class="stat-value" id="time">30s</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Skor</div>
+            <div class="stat-value" id="score">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">İsabet (%)</div>
+            <div class="stat-value" id="accuracy">100%</div>
+        </div>
+    </div>
+
+    <!-- Oyun Alanı -->
+    <div id="game-board">
+        <!-- Başlangıç Ekranı -->
+        <div id="start-overlay" class="overlay">
+            <h2>Reflekslerini Test Etmeye Hazır Mısın?</h2>
+            <p>30 saniye içinde vurabildiğin kadar çok hedef vur!</p>
+            <button class="btn" id="start-btn">OYUNA BAŞLA</button>
+        </div>
+
+        <!-- Bitiş Ekranı -->
+        <div id="end-overlay" class="overlay hidden">
+            <h2>Oyun Bitti! 🎉</h2>
+            <p id="final-stats">Skor: 0 | İsabet: %100</p>
+            <button class="btn" id="restart-btn">TEKRAR OYNA</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elemanları
+        const board = document.getElementById('game-board');
+        const timeEl = document.getElementById('time');
+        const scoreEl = document.getElementById('score');
+        const accuracyEl = document.getElementById('accuracy');
+        const startOverlay = document.getElementById('start-overlay');
+        const endOverlay = document.getElementById('end-overlay');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const finalStats = document.getElementById('final-stats');
+
+        // Oyun Değişkenleri
+        let score = 0;
+        let totalClicks = 0;
+        let hits = 0;
+        let timeLeft = 30;
+        let timer = null;
+        let isPlaying = false;
+
+        // Oyunu Başlat
+        function startGame() {
+            score = 0;
+            totalClicks = 0;
+            hits = 0;
+            timeLeft = 30;
+            isPlaying = true;
+
+            scoreEl.textContent = '0';
+            accuracyEl.textContent = '100%';
+            timeEl.textContent = timeLeft + 's';
+
+            startOverlay.classList.add('hidden');
+            endOverlay.classList.add('hidden');
+
+            // Sayacı Başlat
+            timer = setInterval(() => {
+                timeLeft--;
+                timeEl.textContent = timeLeft + 's';
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            spawnTarget();
+        }
+
+        // Oyun Alanına Tıklama Mantığı (Boşa Tıklamaları Saymak İçin)
+        board.addEventListener('click', (e) => {
+            if (!isPlaying) return;
+
+            // Eğer tıklanan yer overlay butonları değilse tıklamayı say
+            if (e.target.id !== 'start-btn' && e.target.id !== 'restart-btn') {
+                totalClicks++;
+                updateAccuracy();
+            }
+        });
+
+        // Hedef Üretme
+        function spawnTarget() {
+            // Varsa eski hedefi temizle
+            const oldTarget = document.querySelector('.target');
+            if (oldTarget) oldTarget.remove();
+
+            if (!isPlaying) return;
+
+            const target = document.createElement('div');
+            target.classList.add('target');
+
+            // Rastgele Pozisyon Hesaplama (Hedefin kutudan taşmaması için)
+            const boardWidth = board.clientWidth;
+            const boardHeight = board.clientHeight;
+            const targetSize = 50; // Hedefin genişliği/yüksekliği
+
+            const x = Math.floor(Math.random() * (boardWidth - targetSize));
+            const y = Math.floor(Math.random() * (boardHeight - targetSize));
+
+            target.style.left = `${x}px`;
+            target.style.top = `${y}px`;
+
+            // Hedefe Tıklama Olayı
+            target.addEventListener('click', (e) => {
+                e.stopPropagation(); // Kutunun genel tıklama olayını tetiklememesi için
+                if (!isPlaying) return;
+
+                hits++;
+                score += 100;
+                scoreEl.textContent = score;
+
+                target.remove();
+                spawnTarget();
+            });
+
+            board.appendChild(target);
+        }
+
+        // İsabet Oranı Güncelleme
+        function updateAccuracy() {
+            if (totalClicks === 0) return;
+            const acc = Math.round((hits / totalClicks) * 100);
+            accuracyEl.textContent = `${acc}%`;
+        }
+
+        // Oyunu Bitir
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timer);
+
+            const oldTarget = document.querySelector('.target');
+            if (oldTarget) oldTarget.remove();
+
+            const finalAcc = totalClicks > 0 ? Math.round((hits / totalClicks) * 100) : 0;
+            finalStats.textContent = `Toplam Skor: ${score} | İsabet Oranı: %${finalAcc}`;
+            
+            endOverlay.classList.remove('hidden');
+        }
+
+        // Event Listener'lar
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
+
